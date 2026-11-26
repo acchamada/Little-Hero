@@ -687,8 +687,8 @@ function next(){
 }
 function answer(ok){
   if(Q.done)return;Q.done=true;const s=cur.stats[Q.cat]||(cur.stats[Q.cat]=[0,0]);s[1]++;if(ok)s[0]++;
-  const L=Q.L,ph=pick(phr(ok,L,cur.sex)),msg=cur.name+(L==='ar'?'، ':', ')+ph;sfx(ok?'ok':'no');
-  later(()=>{showFb(ok,msg);say([{nm:cur.name},ph],L)},350);
+  const L=Q.L,ph=pick(phr(ok,L,cur.sex)),useN=(nameCnt++%5===0),msg=useN?cur.name+(L==='ar'?'، ':', ')+ph:ph;sfx(ok?'ok':'no');
+  later(()=>{showFb(ok,msg);say(useN?[{nm:cur.name},ph]:[ph],L)},350);
   if(ok){cur.stars++;cur.gate++;cur.since=(cur.since||0)+1;save();updTop();later(()=>{const gt=$('#gt'+(cur.gate-1));if(gt)gt.classList.add('open')},500);later(()=>placeWorld(true),1100)}
   else{save();const gt=$('#gt'+cur.gate);if(gt){gt.classList.add('shake');later(()=>gt.classList.remove('shake'),600)}}
   later(()=>{hideFb();if(!ok)return next();if(cur.gate>=GATES)return stageDone();if(cur.since>=cur.set.gameEvery){cur.since=0;save();return startGame(next)}next()},ok?3000:2700);
@@ -849,7 +849,8 @@ function gPuzzle(c){const {L,age,ga}=c,n=age<=6?2:3;
     draw()};
   round()}
 
-function enterPlay(){$('#phome').innerHTML=IC.pause;$('#sayBtn').innerHTML=IC.spk;show('play');buildRiver();updTop();next()}
+let nameCnt=0;
+function enterPlay(){nameCnt=0;$('#phome').innerHTML=IC.pause;$('#sayBtn').innerHTML=IC.spk;show('play');buildRiver();updTop();next()}
 function leavePlay(){clearT();G.stop();closeMenu();hideFb();$('#stage').classList.remove('on');hush();Q={done:true}}
 
 function dialog(title,btns){const m=$('#menu');m.innerHTML=`<div class="mbox"><h2>${esc(title)}</h2>${btns.map((b,i)=>`<button class="btn ${b.c||''}" data-mi="${i}">${b.i||''} ${esc(b.t)}</button>`).join('')}</div>`;m.classList.add('on');
