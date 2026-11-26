@@ -1,0 +1,7 @@
+{
+  "appId": "com.acchamada.knowledgeboat",
+  "appName": "سفينة المعرفة",
+  "webDir": "www",
+  "backgroundColor": "#e4f4ff",
+  "android": { "allowMixedContent": false }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "knowledge-boat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "سفينة المعرفة - تطبيق تعليمي للأطفال من 3 إلى 10 سنوات",
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/ios": "8.6.3",
+    "@capacitor-community/text-to-speech": "8.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "8.6.3"
+  }
+}
