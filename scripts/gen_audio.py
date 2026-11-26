@@ -20,19 +20,25 @@ async def one(style, p):
         for attempt in range(4):
             try:
                 raw = out + '.raw.mp3'
-                await edge_tts.Communicate(p['t'], voice, rate=rate, pitch=pitch).save(raw)
+                await asyncio.wait_for(edge_tts.Communicate(p['t'], voice, rate=rate, pitch=pitch).save(raw), 30)
                 # trim leading/trailing silence so clips play back to back without gaps
-                pr = await asyncio.create_subprocess_exec('ffmpeg', '-y', '-loglevel', 'error', '-i', raw, '-af',
+                pr = await asyncio.create_subprocess_exec('ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-i', raw, '-af',
                     'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,apad=pad_dur=0.12',
-                    '-ac', '1', '-ar', '24000', '-b:a', '48k', out)
-                await pr.wait()
+                    '-ac', '1', '-ar', '24000', '-b:a', '48k', out, stdin=asyncio.subprocess.DEVNULL)
+                try:
+                    await asyncio.wait_for(pr.wait(), 30)
+                except asyncio.TimeoutError:
+                    pr.kill()
                 if pr.returncode != 0 or not os.path.exists(out) or os.path.getsize(out) < 500:
                     os.replace(raw, out)
                 elif os.path.exists(raw):
                     os.remove(raw)
                 if os.path.getsize(out) > 500:
-                    done[style].add(p['k']); return
-            except Exception as e:
+                    done[style].add(p['k'])
+                    n = sum(len(v) for v in done.values())
+                    if n % 200 == 0: print('progress', n, flush=True)
+                    return
+            except (Exception, asyncio.TimeoutError) as e:
                 err = e
             await asyncio.sleep(1.5 * (attempt + 1))
         fails += 1
