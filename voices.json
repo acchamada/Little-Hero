@@ -1,0 +1,26 @@
+{
+ "girl": {
+  "ar": [
+   "ar-SA-ZariyahNeural",
+   "+0%",
+   "+0Hz"
+  ],
+  "en": [
+   "en-US-AnaNeural",
+   "+0%",
+   "+0Hz"
+  ]
+ },
+ "mom": {
+  "ar": [
+   "ar-SA-ZariyahNeural",
+   "-8%",
+   "-3Hz"
+  ],
+  "en": [
+   "en-US-JennyNeural",
+   "-6%",
+   "+0Hz"
+  ]
+ }
+}

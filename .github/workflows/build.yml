@@ -24,14 +24,21 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: www/audio
-          key: audio-v1-${{ hashFiles('phrases.json', 'scripts/gen_audio.py') }}
-          restore-keys: audio-v1-
+          key: audio-v3-${{ hashFiles('phrases.json', 'scripts/gen_audio.py', 'voices.json') }}
+          restore-keys: audio-v3-
       - name: Generate natural voices
         continue-on-error: true
         run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null || true
           pip install edge-tts
           python scripts/gen_audio.py
           du -sh www/audio
+      - name: Voice samples for the parent to choose from
+        continue-on-error: true
+        run: |
+          python scripts/voice_samples.py
+          cd samples && git init -q -b voice-samples && git config user.name github-actions && git config user.email actions@github.com
+          git add -A && git commit -qm samples && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" voice-samples
       - uses: actions/upload-artifact@v4
         with:
           name: audio

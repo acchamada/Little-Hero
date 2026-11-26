@@ -8,6 +8,7 @@ const add=(L,t)=>{const c=clean(t,L);if(c)out.set(hkey(L,c),{L,t:c})};
 const SPEAK=['count','numHear','letterHear','letterWord','trace','traceNum','spell','math','tf','matchCount','matchLetter','matchCase','pop','fish','memory','timeUp','stageDone','stageMsg','hello','plus','minus','times'];
 for(const L of ['ar','en']){
   SPEAK.forEach(k=>add(L,T[L][k]));
+  Object.keys(T[L]).filter(k=>/^(g_|c_)/.test(k)||['solved','or'].includes(k)).forEach(k=>add(L,T[L][k]));
   for(let n=0;n<=100;n++)add(L,String(n));
   for(const b of BANK){add(L,L==='ar'?b[4]:b[5]);if(b[3]==='c')(L==='ar'?b[6]:b[7]).split('|').forEach(o=>add(L,D(o,L)))}
   MB.forEach(m=>add(L,L==='ar'?m[3]:m[4]));

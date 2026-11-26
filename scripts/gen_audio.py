@@ -3,10 +3,8 @@ import asyncio, json, os, sys
 import edge_tts
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
-VOICES = {
-    'girl': {'ar': ('ar-SA-ZariyahNeural', '+0%', '+18Hz'), 'en': ('en-US-AnaNeural', '+0%', '+0Hz')},
-    'mom':  {'ar': ('ar-SA-ZariyahNeural', '-6%', '+0Hz'),  'en': ('en-US-JennyNeural', '-6%', '+0Hz')},
-}
+CFG = json.load(open(os.path.join(ROOT, 'voices.json'), encoding='utf-8'))
+VOICES = {s: {L: tuple(v) for L, v in d.items()} for s, d in CFG.items()}
 phrases = json.load(open(os.path.join(ROOT, 'phrases.json'), encoding='utf-8'))
 sem = asyncio.Semaphore(6)
 done = {s: set() for s in VOICES}
@@ -21,7 +19,17 @@ async def one(style, p):
     async with sem:
         for attempt in range(4):
             try:
-                await edge_tts.Communicate(p['t'], voice, rate=rate, pitch=pitch).save(out)
+                raw = out + '.raw.mp3'
+                await edge_tts.Communicate(p['t'], voice, rate=rate, pitch=pitch).save(raw)
+                # trim leading/trailing silence so clips play back to back without gaps
+                pr = await asyncio.create_subprocess_exec('ffmpeg', '-y', '-loglevel', 'error', '-i', raw, '-af',
+                    'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,apad=pad_dur=0.12',
+                    '-ac', '1', '-ar', '24000', '-b:a', '48k', out)
+                await pr.wait()
+                if pr.returncode != 0 or not os.path.exists(out) or os.path.getsize(out) < 500:
+                    os.replace(raw, out)
+                elif os.path.exists(raw):
+                    os.remove(raw)
                 if os.path.getsize(out) > 500:
                     done[style].add(p['k']); return
             except Exception as e:
