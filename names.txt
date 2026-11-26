@@ -1,0 +1,3 @@
+# Children's names: one name per line.
+# Each name here gets pronounced in the same professional voice.
+# Names not listed here are still spoken, using the phone's built-in voice.

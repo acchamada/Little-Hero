@@ -9,10 +9,45 @@ permissions:
   contents: write
 
 jobs:
-  android:
+  audio:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: List every phrase the app speaks
+        run: node scripts/phrases.js
+      - uses: actions/cache@v4
+        with:
+          path: www/audio
+          key: audio-v1-${{ hashFiles('phrases.json', 'scripts/gen_audio.py') }}
+          restore-keys: audio-v1-
+      - name: Generate natural voices
+        continue-on-error: true
+        run: |
+          pip install edge-tts
+          python scripts/gen_audio.py
+          du -sh www/audio
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audio
+          path: www/audio
+          if-no-files-found: ignore
+
+  android:
+    needs: audio
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: audio
+          path: www/audio
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -21,7 +56,9 @@ jobs:
           distribution: temurin
           java-version: 21
       - name: Install packages
-        run: npm install
+        run: |
+          npm install
+          cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js
       - name: Create Android project
         run: npx cap add android
       - name: App icon and splash
@@ -38,21 +75,67 @@ jobs:
         run: npx cap sync android
       - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk LittleHero.apk
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk LittleHero.apk && ls -la LittleHero.apk
       - uses: actions/upload-artifact@v4
         with:
           name: android
           path: LittleHero.apk
 
+  test-android:
+    needs: android
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: android
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run on an Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            mkdir -p shots
+            adb install -r LittleHero.apk
+            adb shell monkey -p com.acchamada.littlehero -c android.intent.category.LAUNCHER 1
+            sleep 30
+            adb exec-out screencap -p > shots/1-start.png
+            adb logcat -d -s Capacitor:* Capacitor/Console:* chromium:* AndroidRuntime:* > shots/logcat.txt || true
+      - name: Save results to the test-results branch
+        if: always()
+        run: |
+          mkdir -p shots && cd shots
+          git init -q -b test-results
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -qm "Test ${{ github.run_number }}" --allow-empty
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" test-results
+
   ios:
+    needs: audio
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: audio
+          path: www/audio
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install packages
-        run: npm install
+        run: |
+          npm install
+          cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js
       - name: Create iOS project
         run: npx cap add ios
       - name: App icon and splash
@@ -79,8 +162,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
+          name: android
           path: out
-          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: ios
+          path: out
       - name: Publish to the apk branch
         run: |
           cd out

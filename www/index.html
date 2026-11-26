@@ -19,14 +19,14 @@
    PICTURE: animated river with boat, gates and a harbor on top of every question
    COLOUR and TYPE: sky blue, deep river blue, sand dunes, sun yellow, coral accent; Baloo Bhaijaan 2
    LAYOUT: one column, river band on top, big question card, chunky 44px+ buttons */
-:root{color-scheme:light dark;--bg:light-dark(#e4f4ff,#0a1828);--card:light-dark(#fff,#132c47);--ink:light-dark(#15304a,#eaf5ff);--soft:light-dark(#5a7691,#9fbad3);--line:light-dark(#d2e7f5,#24476b);--sky1:light-dark(#7fd0ff,#0f2a4d);--sky2:light-dark(#e3f6ff,#21507f);--sand1:light-dark(#f4cd86,#6b5530);--sand2:light-dark(#e8b264,#54421f);--river:#1f8ad1;--sun:#ffc23a;--coral:#ff6250;--ok:#22b06b}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#e4f4ff;--card:#fff;--ink:#15304a;--soft:#5a7691;--line:#d2e7f5;--sky1:#7fd0ff;--sky2:#e3f6ff;--sand1:#f4cd86;--sand2:#e8b264;--river:#1f8ad1;--sun:#ffc23a;--coral:#ff6250;--ok:#22b06b}
+
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo Bhaijaan 2",system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
-.screen{display:none;min-height:100dvh;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.screen{display:none;min-height:100vh;min-height:100dvh;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
 .screen.on{display:flex}
 .top{display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 10px}
 .top h2{margin:0;font-size:24px;line-height:1.1}
@@ -45,8 +45,6 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
 .hero .ht{position:absolute;inset-inline:0;top:0;padding:18px 22px;text-align:center}
 .hero h1{margin:0;font-size:clamp(36px,9vw,54px);line-height:1.05;color:#0d3b66;text-shadow:0 2px 0 #fff8}
 .hero p{margin:6px auto 0;max-width:30ch;font-size:17px;font-weight:600;color:#123a5e;text-wrap:balance}
-:root[data-theme=dark] .hero h1,:root[data-theme=dark] .hero p{color:#fff;text-shadow:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hero h1,:root:not([data-theme=light]) .hero p{color:#fff;text-shadow:none}}
 .sect{padding:18px 14px 28px;max-width:960px;width:100%;margin:0 auto}
 .sect h2{margin:0 0 12px;font-size:26px}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -196,6 +194,8 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
 @media (prefers-reduced-motion:reduce){.wave,.bob,.cloud{animation:none}#qa.in{animation:none}}
 @media (max-width:420px){.qt{padding-inline:30px}.lt{font-size:40px;min-height:84px}.slot,.tile{width:54px;height:64px;font-size:32px}.mi{font-size:18px;min-height:58px}.mi.emo{font-size:32px}}
 </style>
+<script>window.__errs=[];window.onerror=function(m,src,l,c){window.__errs.push(m+' @'+l+':'+c);var b=document.getElementById('errbox');if(b){b.style.display='block';b.textContent='Error: '+window.__errs.join(' | ')}};</script>
+<script src="capacitor.js"></script>
 </head>
 <body>
 
@@ -245,6 +245,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
 
 <section id="s-prog" class="screen"></section>
 
+<div id="errbox" style="display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#fff0ee;color:#a1271b;border:2px solid #ff6250;border-radius:12px;padding:8px;font:13px/1.4 monospace;direction:ltr"></div>
 <div id="fb" role="status" aria-live="polite"><div class="fi" id="fbi"></div><p id="fbt"></p></div>
 <div id="game" class="ov"></div>
 <div id="stage" class="ov"></div>
@@ -257,15 +258,20 @@ const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const mem={};
 const store={get(k,d){try{const v=localStorage.getItem(k);if(v)return JSON.parse(v)}catch(e){}return k in mem?mem[k]:d},set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const D=(n,L)=>L==='ar'?String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]):String(n);
 
+/*DATA-START*/
+const D=(n,L)=>L==='ar'?String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]):String(n);
+const clean=(s,L)=>String(s).replace(/ﷺ/g,L==='ar'?' صلى الله عليه وسلم ':' peace be upon him ').replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu,'').replace(/[|_]/g,' ').replace(/\s+/g,' ').trim();
+const hkey=(L,s)=>{let h=0x811c9dc5;for(const b of new TextEncoder().encode(L+'|'+s)){h^=b;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
+const nameLang=n=>/[A-Za-z]/.test(n)&&!/[\u0600-\u06FF]/.test(n)?'en':'ar';
 /* ---------- text ---------- */
-const T={ar:{app:'البطل الصغير',tag:'رحلة ممتعة في النهر… كل إجابة صحيحة تفتح بوابة جديدة',who:'من سيلعب اليوم؟',empty:'أضف أول طفل لتبدأ الرحلة',add:'إضافة طفل',edit:'تعديل الطفل',name:'اسم الطفل',age:'العمر',avatar:'اختر صديقك في الرحلة',lang:'لغة الأسئلة',ar:'عربي',en:'English',mix:'عربي + English',voice:'صوت التشجيع',girl:'صوت بنت',mom:'صوت أم',test:'جرّب الصوت',settings:'إعدادات الوالدين',gameEvery:'لعبة بعد كم إجابة صحيحة؟',gameSec:'مدة اللعبة بالثواني',autoRead:'قراءة الأسئلة بصوت تلقائياً',sfx:'المؤثرات الصوتية',on:'نعم',off:'لا',save:'حفظ',del:'حذف هذا الطفل',delSure:'اضغط مرة أخرى لتأكيد الحذف',hello:'أهلاً يا',start:'ابدأ الرحلة',progress:'إنجازاتي',switch:'تغيير الطفل',stars:'نجمة',stage:'المرحلة',stagesDone:'مراحل مكتملة',answered:'سؤال',of:'من',yrs:'سنوات',rel:'ديني',cul:'ثقافي',his:'تاريخي',let:'الحروف',num:'الأرقام',noAr:'لا يوجد صوت عربي على هذا الجهاز. أضِفه من إعدادات الجهاز ← اللغة ← تحويل النص إلى كلام.',noEn:'لا يوجد صوت إنجليزي على هذا الجهاز. أضِفه من إعدادات تحويل النص إلى كلام.',noTTS:'هذا المتصفح لا يدعم النطق. جرّب Chrome أو Safari.',install:'تثبيت الصوت',clear:'امسح',done:'انتهيت',tapMatch:'اضغط على شيء ثم على ما يناسبه',t:'صح',f:'خطأ',pop:'فرقع البالونات!',fish:'اصطد السمك القافز!',memory:'جد الصور المتشابهة!',skip:'تخطي',timeUp:'انتهى وقت اللعب، أحسنت يا',score:'النقاط',cont:'نكمل الرحلة',stageDone:'وصلت إلى المرفأ',stageMsg:'أكملت المرحلة وربحت ٣ نجوم إضافية',next:'المرحلة التالية',plus:'زائد',minus:'ناقص',times:'ضرب',
+const T={ar:{app:'البطل الصغير',tag:'رحلة ممتعة في النهر… كل إجابة صحيحة تفتح بوابة جديدة',who:'من سيلعب اليوم؟',empty:'أضف أول طفل لتبدأ الرحلة',add:'إضافة طفل',edit:'تعديل الطفل',name:'اسم الطفل',age:'العمر',avatar:'اختر صديقك في الرحلة',lang:'لغة الأسئلة',ar:'عربي',en:'English',mix:'عربي + English',voice:'صوت التشجيع',girl:'صوت بنت',mom:'صوت أم',sex:'الطفل',kBoy:'ولد',kGirl:'بنت',test:'جرّب الصوت',settings:'إعدادات الوالدين',gameEvery:'لعبة بعد كم إجابة صحيحة؟',gameSec:'مدة اللعبة بالثواني',autoRead:'قراءة الأسئلة بصوت تلقائياً',sfx:'المؤثرات الصوتية',on:'نعم',off:'لا',save:'حفظ',del:'حذف هذا الطفل',delSure:'اضغط مرة أخرى لتأكيد الحذف',hello:'أهلاً يا',start:'ابدأ الرحلة',progress:'إنجازاتي',switch:'تغيير الطفل',stars:'نجمة',stage:'المرحلة',stagesDone:'مراحل مكتملة',answered:'سؤال',of:'من',yrs:'سنوات',rel:'ديني',cul:'ثقافي',his:'تاريخي',let:'الحروف',num:'الأرقام',noAr:'لا يوجد صوت عربي على هذا الجهاز. أضِفه من إعدادات الجهاز ← اللغة ← تحويل النص إلى كلام.',noEn:'لا يوجد صوت إنجليزي على هذا الجهاز. أضِفه من إعدادات تحويل النص إلى كلام.',noTTS:'هذا المتصفح لا يدعم النطق. جرّب Chrome أو Safari.',install:'تثبيت الصوت',clear:'امسح',done:'انتهيت',tapMatch:'اضغط على شيء ثم على ما يناسبه',t:'صح',f:'خطأ',pop:'فرقع البالونات!',fish:'اصطد السمك القافز!',memory:'جد الصور المتشابهة!',skip:'تخطي',timeUp:'انتهى وقت اللعب! هيا نكمل الرحلة',score:'النقاط',cont:'نكمل الرحلة',stageDone:'رائع! وصلنا إلى المرفأ',stageMsg:'اكتملت المرحلة، وهذه ثلاث نجوم إضافية لك',next:'المرحلة التالية',plus:'زائد',minus:'ناقص',times:'ضرب',
 count:'عُدّ الصور واختر الرقم الصحيح',numHear:'استمع إلى الرقم واختره',letterHear:'استمع إلى الحرف واختره',letterWord:'بأي حرف تبدأ هذه الكلمة؟',trace:'اكتب الحرف بإصبعك فوق الخط',traceNum:'اكتب الرقم بإصبعك فوق الخط',spell:'رتّب الحروف لتكوّن الكلمة',math:'احسب واكتب الجواب',tf:'صح أم خطأ؟',matchCount:'صِل كل رقم بعدد الصور',matchLetter:'صِل كل حرف بالصورة التي تبدأ به',matchCase:'صِل الحرف الكبير بالحرف الصغير'},
-en:{app:'Little Hero',tag:'A fun river trip — every right answer opens a new gate',who:'Who is playing today?',empty:'Add your first child to start the trip',add:'Add a child',edit:'Edit child',name:"Child's name",age:'Age',avatar:'Pick a travel buddy',lang:'Question language',ar:'عربي',en:'English',mix:'عربي + English',voice:'Cheering voice',girl:'Girl voice',mom:'Mom voice',test:'Try the voice',settings:'Parent settings',gameEvery:'A game after how many right answers?',gameSec:'Game length in seconds',autoRead:'Read questions aloud automatically',sfx:'Sound effects',on:'Yes',off:'No',save:'Save',del:'Delete this child',delSure:'Tap again to confirm',hello:'Hi',start:'Start the trip',progress:'My progress',switch:'Switch child',stars:'stars',stage:'Stage',stagesDone:'stages done',answered:'questions',of:'of',yrs:'yrs',rel:'Religion',cul:'Culture',his:'History',let:'Letters',num:'Numbers',noAr:'No Arabic voice on this device. Add one in Settings → Language → Text-to-speech.',noEn:'No English voice on this device. Add one in text-to-speech settings.',noTTS:'This browser cannot speak. Try Chrome or Safari.',install:'Install voice',clear:'Clear',done:'Done',tapMatch:'Tap one item, then its match',t:'True',f:'False',pop:'Pop the balloons!',fish:'Catch the jumping fish!',memory:'Find the matching pairs!',skip:'Skip',timeUp:'Playtime is over. Great job,',score:'Score',cont:'Back to the trip',stageDone:'You reached the harbor',stageMsg:'Stage complete! You earned 3 bonus stars',next:'Next stage',plus:'plus',minus:'minus',times:'times',
+en:{app:'Little Hero',tag:'A fun river trip — every right answer opens a new gate',who:'Who is playing today?',empty:'Add your first child to start the trip',add:'Add a child',edit:'Edit child',name:"Child's name",age:'Age',avatar:'Pick a travel buddy',lang:'Question language',ar:'عربي',en:'English',mix:'عربي + English',voice:'Cheering voice',girl:'Girl voice',mom:'Mom voice',sex:'The child is a',kBoy:'Boy',kGirl:'Girl',test:'Try the voice',settings:'Parent settings',gameEvery:'A game after how many right answers?',gameSec:'Game length in seconds',autoRead:'Read questions aloud automatically',sfx:'Sound effects',on:'Yes',off:'No',save:'Save',del:'Delete this child',delSure:'Tap again to confirm',hello:'Hi',start:'Start the trip',progress:'My progress',switch:'Switch child',stars:'stars',stage:'Stage',stagesDone:'stages done',answered:'questions',of:'of',yrs:'yrs',rel:'Religion',cul:'Culture',his:'History',let:'Letters',num:'Numbers',noAr:'No Arabic voice on this device. Add one in Settings → Language → Text-to-speech.',noEn:'No English voice on this device. Add one in text-to-speech settings.',noTTS:'This browser cannot speak. Try Chrome or Safari.',install:'Install voice',clear:'Clear',done:'Done',tapMatch:'Tap one item, then its match',t:'True',f:'False',pop:'Pop the balloons!',fish:'Catch the jumping fish!',memory:'Find the matching pairs!',skip:'Skip',timeUp:"Playtime is over! Let's get back to the trip",score:'Score',cont:'Back to the trip',stageDone:'Hooray! We reached the harbor',stageMsg:'Stage complete! Here are three bonus stars for you',next:'Next stage',plus:'plus',minus:'minus',times:'times',
 count:'Count the pictures and pick the number',numHear:'Listen to the number and pick it',letterHear:'Listen to the letter and pick it',letterWord:'Which letter does this word start with?',trace:'Trace the letter with your finger',traceNum:'Trace the number with your finger',spell:'Put the letters in order to make the word',math:'Solve it and type the answer',tf:'True or false?',matchCount:'Match each number to the pictures',matchLetter:'Match each letter to its picture',matchCase:'Match the capital letter to the small letter'}};
-const PR={ar:['أحسنت يا {n}!','ممتاز يا {n}، أنت بطل!','رائع يا {n}! بارك الله فيك','شاطر يا {n}! البوابة انفتحت','برافو عليك يا {n}!'],en:['Great job, {n}!','Well done, {n}! You are a star!','Amazing, {n}! The gate is open!','Super, {n}!']};
-const EC={ar:['لا بأس يا {n}، القادم أجمل!','محاولة جميلة يا {n}، السؤال القادم أجمل!','ولا يهمك يا {n}، أنت تتعلم وتكبر!'],en:["That's okay, {n}. The next one will be even better!","Nice try, {n}! The next one is even nicer.","Don't worry, {n}. You are learning and growing!"]};
+const PR={ar:{boy:['أحسنت! أنت بطل','ممتاز! برافو عليك','رائع! بارك الله فيك','شاطر! البوابة انفتحت','إجابة صحيحة! أنت رائع'],girl:['أحسنتِ! أنتِ بطلة','ممتازة! برافو عليكِ','رائعة! بارك الله فيكِ','شاطرة! البوابة انفتحت','إجابة صحيحة! أنتِ رائعة']},en:['Great job! You are a star!','Well done! The gate is open!','Amazing! You got it right!','Super! Keep going!','Fantastic! That is correct!']};
+const EC={ar:{boy:['لا بأس، القادم أجمل!','محاولة جميلة، السؤال القادم أجمل!','ولا يهمك، أنت تتعلم وتكبر!'],girl:['لا بأس، القادم أجمل!','محاولة جميلة، السؤال القادم أجمل!','ولا يهمكِ، أنتِ تتعلمين وتكبرين!']},en:["That's okay! The next one will be even better!","Nice try! The next one is even nicer!","Don't worry! You are learning and growing!"]};
+const phr=(ok,L,sex)=>{const v=(ok?PR:EC)[L];return Array.isArray(v)?v:v[sex==='girl'?'girl':'boy']};
 
 /* ---------- content ---------- */
 const AL=[['أ','ألف','أسد','🦁'],['ب','باء','بطة','🦆'],['ت','تاء','تفاحة','🍎'],['ث','ثاء','ثعلب','🦊'],['ج','جيم','جمل','🐪'],['ح','حاء','حصان','🐴'],['خ','خاء','خروف','🐑'],['د','دال','دب','🐻'],['ذ','ذال','ذرة','🌽'],['ر','راء','ريشة','🪶'],['ز','زاي','زرافة','🦒'],['س','سين','سمكة','🐟'],['ش','شين','شمس','☀️'],['ص','صاد','صاروخ','🚀'],['ض','ضاد','ضفدع','🐸'],['ط','طاء','طائرة','✈️'],['ظ','ظاء','ظرف','✉️'],['ع','عين','عنب','🍇'],['غ','غين','غيمة','☁️'],['ف','فاء','فيل','🐘'],['ق','قاف','قطة','🐱'],['ك','كاف','كتاب','📖'],['ل','لام','ليمون','🍋'],['م','ميم','موز','🍌'],['ن','نون','نحلة','🐝'],['ه','هاء','هلال','🌙'],['و','واو','وردة','🌹'],['ي','ياء','يد','✋']];
@@ -345,6 +351,7 @@ const MB=[
 ['his',8,10,'صِل كل عالِم بمجاله','Match each scholar to his field',[['ابن سينا','Ibn Sina','الطب','Medicine'],['الخوارزمي','Al-Khwarizmi','الرياضيات','Mathematics'],['ابن بطوطة','Ibn Battuta','الرحلات','Travel'],['ابن الهيثم','Ibn al-Haytham','البصريات','Optics']]],
 ['his',8,10,'صِل كل معلم بمدينته','Match each landmark to its city',[['الكعبة','Kaaba','مكة المكرمة','Makkah'],['المسجد النبوي','Prophet’s Mosque','المدينة المنورة','Madinah'],['حي الطريف','At-Turaif','الدرعية','Diriyah'],['برج إيفل','Eiffel Tower','باريس','Paris']]]];
 
+/*DATA-END*/
 /* ---------- icons ---------- */
 const IC={spk:'<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3.5 9h4l5-4v14l-5-4h-4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.6 8.6 0 0 1 0 12" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linecap="round"/></svg>',
 star:'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffc23a" stroke="#c98a00" stroke-width="1.3" stroke-linejoin="round"/></svg>',
@@ -371,20 +378,30 @@ let voices=[];const lv=()=>{try{voices=speechSynthesis.getVoices()||[]}catch(e){
 try{speechSynthesis.onvoiceschanged=()=>{lv();voiceNote()}}catch(e){}
 const FEM=/female|woman|girl|laila|layla|lana|mariam|maryam|hoda|salma|zeina|amira|zariyah|samantha|karen|zira|aria|jenny|susan|victoria|moira|tessa|fiona|serena|google/i;
 const voiceFor=L=>{const vs=voices.filter(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith(L));return vs.find(v=>FEM.test(v.name))||vs[0]||null};
-const clean=(s,L)=>String(s).replace(/ﷺ/g,L==='ar'?' صلى الله عليه وسلم ':' peace be upon him ').replace(/\p{Extended_Pictographic}|️|‍/gu,'').replace(/[|_]/g,' ');
-const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
-const NTTS=NATIVE?CAP.registerPlugin('TextToSpeech'):null;let nVoices=[],nSupport={ar:true,en:true},sayTok=0;
-if(NTTS){NTTS.getSupportedVoices().then(r=>{nVoices=(r&&r.voices)||[]}).catch(()=>{});
-  ['ar','en'].forEach(L=>NTTS.isLanguageSupported({lang:L==='ar'?'ar-SA':'en-US'}).then(r=>{nSupport[L]=!!(r&&r.supported);voiceNote()}).catch(()=>{}))}
-function say(parts,L,after){
-  const arr=[].concat(parts).filter(Boolean),st=(cur||draft||{}).voice||'mom';
-  if(NTTS){const tok=++sayTok;const idx=nVoices.findIndex(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith(L)&&FEM.test(v.name||''));
-    (async()=>{try{await NTTS.stop()}catch(e){}for(const x of arr){if(tok!==sayTok)return;const o={text:clean(x,L),lang:L==='ar'?'ar-SA':'en-US',rate:st==='girl'?.95:.85,pitch:st==='girl'?1.5:1.1,volume:1,category:'playback'};if(idx>=0)o.voice=idx;try{await NTTS.speak(o)}catch(e){}}if(tok===sayTok&&after)after()})();return}
-  try{speechSynthesis.cancel();const v=voiceFor(L);
-    arr.forEach((x,i)=>{const u=new SpeechSynthesisUtterance(clean(x,L));u.lang=L==='ar'?'ar-SA':'en-US';if(v)u.voice=v;u.pitch=st==='girl'?1.55:1.1;u.rate=st==='girl'?.95:.85;if(i===arr.length-1&&after)u.onend=after;speechSynthesis.speak(u)});
-  }catch(e){after&&after()}
+let NTTS=null,NATIVE=false,nSupport={ar:true,en:true},sayTok=0,AUD={};
+try{const CAP=window.Capacitor;NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+  if(NATIVE){const reg=(window.capacitorExports&&window.capacitorExports.registerPlugin)||CAP.registerPlugin;NTTS=(CAP.Plugins&&CAP.Plugins.TextToSpeech)||(reg?reg('TextToSpeech'):null)}
+  if(NTTS)['ar','en'].forEach(L=>NTTS.isLanguageSupported({lang:L==='ar'?'ar-SA':'en-US'}).then(r=>{nSupport[L]=!!(r&&r.supported);voiceNote()}).catch(()=>{}));
+}catch(e){NTTS=null}
+try{fetch('audio/manifest.json').then(r=>r.ok?r.json():{}).then(m=>{for(const k in m)AUD[k]=new Set(m[k])}).catch(()=>{})}catch(e){}
+const AE=new Audio();AE.preload='auto';let aeDone=null;
+const style=()=>((cur||draft||{}).voice==='mom'?'mom':'girl');
+function playClip(src){return new Promise(res=>{let ok=false;const f=()=>{if(ok)return;ok=true;aeDone=null;res()};aeDone=f;AE.onended=f;AE.onerror=f;AE.src=src;const p=AE.play();if(p&&p.catch)p.catch(f)})}
+function ttsOne(text,L){return new Promise(res=>{const st=style(),lang=L==='ar'?'ar-SA':'en-US';let done=false;const f=()=>{if(!done){done=true;res()}};setTimeout(f,Math.max(4000,text.length*180));
+  if(NTTS){NTTS.speak({text,lang,rate:1,pitch:st==='girl'?1.15:1,volume:1,category:'playback'}).then(f,f);return}
+  try{const u=new SpeechSynthesisUtterance(text);u.lang=lang;const v=voiceFor(L);if(v)u.voice=v;u.pitch=st==='girl'?1.2:1;u.rate=.95;u.onend=u.onerror=f;speechSynthesis.speak(u)}catch(e){f()}})}
+async function say(parts,L,after){
+  const tok=++sayTok;stopSound();const st=style(),set=AUD[st];let buf=[];
+  const flush=async()=>{if(!buf.length)return;const txt=buf.map(b=>b.t).join('، ').replace(/([.!؟?])،/g,'$1');const bl=buf[0].L;buf=[];if(tok===sayTok)await ttsOne(txt,bl)};
+  for(const p of [].concat(parts).filter(Boolean)){
+    const isN=typeof p==='object',pl=isN?nameLang(p.nm):L,txt=clean(isN?p.nm:p,pl);if(!txt)continue;const k=hkey(pl,txt);
+    if(set&&set.has(k)){await flush();if(tok!==sayTok)return;await playClip(`audio/${st}/${k}.mp3`)}
+    else{if(buf.length&&buf[0].L!==pl)await flush();buf.push({t:txt,L:pl})}
+    if(tok!==sayTok)return}
+  await flush();if(tok===sayTok&&after)after();
 }
-function hush(){sayTok++;if(NTTS){NTTS.stop().catch(()=>{});return}try{speechSynthesis.cancel()}catch(e){}}
+function stopSound(){try{AE.pause()}catch(e){}if(aeDone)aeDone();try{if(NTTS)NTTS.stop().catch(()=>{});else speechSynthesis.cancel()}catch(e){}}
+function hush(){sayTok++;stopSound()}
 let AC=null;
 function tone(f,d,type,when,vol){const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.015);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+d+.05)}
 function sfx(k){if(cur&&cur.set&&!cur.set.sfx)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
@@ -400,7 +417,7 @@ function renderProfiles(){
   applyUI();$('#pempty').style.display=profiles.length?'none':'block';
   $('#plist').innerHTML=profiles.map(p=>`<div class="pc" role="button" tabindex="0" data-login="${esc(p.id)}"><button class="ed" data-editp="${esc(p.id)}" aria-label="edit">${IC.pen}</button><div class="av">${esc(p.av)}</div><div class="nm">${esc(p.name)}</div><div class="mt">${D(p.age,uiL)} ${t('yrs')} · ${IC.star}${D(p.stars,uiL)}</div></div>`).join('')+`<button class="pc add" data-new>+ ${t('add')}</button>`;
 }
-function newDraft(){return{id:'',name:'',age:5,av:pick(AV),lang:uiL,voice:'mom',set:{gameEvery:1,gameSec:60,autoRead:true,sfx:true}}}
+function newDraft(){return{id:'',name:'',sex:'boy',age:5,av:pick(AV),lang:uiL,voice:'girl',set:{gameEvery:1,gameSec:60,autoRead:true,sfx:true}}}
 function renderEdit(){
   const d=draft,seg=(key,vals,lab,cur_)=>`<div class="seg">${vals.map(v=>`<button data-k="${key}" data-v="${v}" class="${String(cur_)===String(v)?'on':''}">${lab(v)}</button>`).join('')}</div>`;
   $('#s-edit').innerHTML=`<div class="top"><button class="iconb" data-go="${cur?'home':'profiles'}" aria-label="back">${IC.back}</button><h2>${t(d.id?'edit':'add')}</h2></div>
@@ -408,6 +425,7 @@ function renderEdit(){
     <label class="lab" for="nm">${t('name')}</label><input id="nm" maxlength="20" value="${esc(d.name)}" autocomplete="off">
     <p class="lab">${t('age')}</p>${seg('age',[3,4,5,6,7,8,9,10],v=>D(v,uiL),d.age)}
     <p class="lab">${t('avatar')}</p><div class="seg avs">${AV.map(a=>`<button data-k="av" data-v="${a}" class="${d.av===a?'on':''}">${a}</button>`).join('')}</div>
+    <p class="lab">${t('sex')}</p>${seg('sex',['boy','girl'],v=>t(v==='boy'?'kBoy':'kGirl'),d.sex||'boy')}
     <p class="lab">${t('lang')}</p>${seg('lang',['ar','en','mix'],v=>t(v),d.lang)}
     <p class="lab">${t('voice')}</p><div class="seg">${['girl','mom'].map(v=>`<button data-k="voice" data-v="${v}" class="${d.voice===v?'on':''}">${t(v)}</button>`).join('')}<button data-test>${IC.spk} ${t('test')}</button></div>
     <p class="note" id="vnote"></p>
@@ -425,7 +443,7 @@ function renderEdit(){
 function voiceNote(){const n=$('#vnote');if(!n||!draft)return;let m='';
   if(NTTS){if(draft.lang!=='en'&&!nSupport.ar)m=t('noAr');else if(draft.lang!=='ar'&&!nSupport.en)m=t('noEn');n.innerHTML=m?esc(m)+' <button class="chip" data-inst>'+esc(t('install'))+'</button>':'';return}
   if(!('speechSynthesis' in window))m=t('noTTS');else if(voices.length){if(draft.lang!=='en'&&!voiceFor('ar'))m=t('noAr');else if(draft.lang!=='ar'&&!voiceFor('en'))m=t('noEn')}n.textContent=m}
-function login(p){cur=p;cur.stats=cur.stats||{};cur.stage=cur.stage||1;cur.gate=cur.gate||0;uiL=qlang();applyUI();renderHome();show('home');say(`${tq('hello',qlang())} ${cur.name}`,qlang())}
+function login(p){cur=p;cur.stats=cur.stats||{};cur.stage=cur.stage||1;cur.gate=cur.gate||0;uiL=qlang();applyUI();renderHome();show('home');say([tq('hello',qlang()),{nm:cur.name}],qlang())}
 function renderHome(){
   const c=cur,L=uiL;
   $('#s-home').innerHTML=`<div class="top"><button class="chip" data-go="switch">${IC.back} ${t('switch')}</button><span class="grow"></span><button class="iconb" data-go="edit" aria-label="settings">${IC.pen}</button></div>
@@ -512,7 +530,7 @@ const B={
   el.innerHTML=`<p class="qt">${esc(tq('math',L))}</p>${pic}<p class="eq">${D(a,L)} ${op} ${D(b,L)} = ؟</p><div class="padd" id="pd">&nbsp;</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${D(n,L)}</button>`).join('')}<button data-n="del" aria-label="delete">⌫</button><button data-n="0">${D(0,L)}</button><button class="go" data-n="go" aria-label="check">✓</button></div>`;
   if(L==='en')el.querySelector('.eq').innerHTML=`${a} ${op} ${b} = ?`;
   el.querySelector('.pad').onclick=e=>{const k=e.target.closest('button');if(!k||Q.done)return;const n=k.dataset.n;sfx('tap');if(n==='del')v=v.slice(0,-1);else if(n==='go'){if(v)answer(+v===res);return}else if(v.length<3)v+=n;$('#pd').textContent=v?D(v,L):' '};
-  const w=op==='+'?tq('plus',L):op==='−'?tq('minus',L):tq('times',L);return{cat:'num',read:()=>say([tq('math',L),`${a} ${w} ${b}`],L)}}
+  const w=op==='+'?tq('plus',L):op==='−'?tq('minus',L):tq('times',L);return{cat:'num',read:()=>say([tq('math',L),String(a),w,String(b)],L)}}
 };
 function mountMatch(el,L,title,pairs,emo){
   const ro_=shuf(pairs.map((_,i)=>i));let sel=null,done=new Set(),miss=0;
@@ -553,8 +571,8 @@ function next(){
 }
 function answer(ok){
   if(Q.done)return;Q.done=true;const s=cur.stats[Q.cat]||(cur.stats[Q.cat]=[0,0]);s[1]++;if(ok)s[0]++;
-  const L=Q.L,msg=pick(ok?PR[L]:EC[L]).replace('{n}',cur.name);sfx(ok?'ok':'no');
-  later(()=>{showFb(ok,msg);say(msg,L)},350);
+  const L=Q.L,ph=pick(phr(ok,L,cur.sex)),msg=cur.name+(L==='ar'?'، ':', ')+ph;sfx(ok?'ok':'no');
+  later(()=>{showFb(ok,msg);say([{nm:cur.name},ph],L)},350);
   if(ok){cur.stars++;cur.gate++;cur.since=(cur.since||0)+1;save();updTop();later(()=>{const gt=$('#gt'+(cur.gate-1));if(gt)gt.classList.add('open')},500);later(()=>placeWorld(true),1100)}
   else{save();const gt=$('#gt'+cur.gate);if(gt){gt.classList.add('shake');later(()=>gt.classList.remove('shake'),600)}}
   later(()=>{hideFb();if(!ok)return next();if(cur.gate>=GATES)return stageDone();if(cur.since>=cur.set.gameEvery){cur.since=0;save();return startGame(next)}next()},ok?3000:2700);
@@ -565,7 +583,7 @@ function burst(){const b=document.createElement('div');b.className='burst';b.inn
 function stageDone(){
   cur.stars+=3;cur.stage++;cur.gate=0;cur.since=0;save();const L=qlang(),ov=$('#stage');
   ov.innerHTML=`<div class="sbox">${IC.trophy}<h2>${esc(tq('stageDone',L))}</h2><p>${esc(tq('stageMsg',L))}</p><button class="btn huge" id="snext">${esc(tq('next',L))}</button></div>`;
-  ov.classList.add('on');sfx('ok');burst();say(`${tq('stageDone',L)} يا ${cur.name}! ${tq('stageMsg',L)}`.replace(' يا ',L==='ar'?' يا ':', '),L);
+  ov.classList.add('on');sfx('ok');burst();say([{nm:cur.name},tq('stageDone',L),tq('stageMsg',L)],L);
   $('#snext').onclick=()=>{ov.classList.remove('on');buildRiver();updTop();next()};
 }
 function startGame(done){
@@ -575,8 +593,8 @@ function startGame(done){
   ov.classList.add('on');say(tq(g,L),L);const ga=$('#ga'),inc=()=>{score++;$('#gsc').textContent=D(score,L);sfx('pop')};
   const fin=()=>{clearTimeout(at);ov.classList.remove('on');ov.innerHTML='';G.stop=()=>{};done()};
   const end=()=>{if(ended)return;ended=true;iv.forEach(clearInterval);$('#gskip').remove();
-    ga.innerHTML=`<div class="gend"><div class="av big">${esc(cur.av)}</div><p>${esc(tq('timeUp',L))} ${esc(cur.name)}</p><p>${IC.star} ${esc(tq('score',L))}: ${D(score,L)}</p><button class="btn huge" id="gcont">${esc(tq('cont',L))}</button></div>`;
-    sfx('ok');say(`${tq('timeUp',L)} ${cur.name}`,L);$('#gcont').onclick=fin;at=setTimeout(fin,7000)};
+    ga.innerHTML=`<div class="gend"><div class="av big">${esc(cur.av)}</div><p>${esc(cur.name)}${L==='ar'?'، ':', '}${esc(tq('timeUp',L))}</p><p>${IC.star} ${esc(tq('score',L))}: ${D(score,L)}</p><button class="btn huge" id="gcont">${esc(tq('cont',L))}</button></div>`;
+    sfx('ok');say([{nm:cur.name},tq('timeUp',L)],L);$('#gcont').onclick=fin;at=setTimeout(fin,7000)};
   G.stop=()=>{ended=true;iv.forEach(clearInterval);clearTimeout(at);ov.classList.remove('on');ov.innerHTML=''};
   iv.push(setInterval(()=>{left--;$('#gbi').style.width=Math.max(0,left/sec*100)+'%';if(left<=0)end()},1000));
   $('#gskip').onclick=end;
@@ -610,17 +628,17 @@ document.addEventListener('click',e=>{
   if(!$('#s-edit').classList.contains('on')||!draft)return;
   const nm=$('#nm');if(nm)draft.name=nm.value.trim();
   const k=e.target.closest('[data-k]');
-  if(k){const key=k.dataset.k,v=k.dataset.v;if(key==='age')draft.age=+v;else if(key==='av')draft.av=v;else if(key==='lang')draft.lang=v;else if(key==='voice')draft.voice=v;else draft.set[key]=(key==='gameEvery'||key==='gameSec')?+v:!!+v;
-    const open=$('.par')&&$('.par').open;renderEdit();if(open)$('.par').open=true;sfx('tap');if(key==='voice'){const L=draft.lang==='en'?'en':'ar';say(pick(PR[L]).replace('{n}',draft.name||(L==='ar'?'بطل':'champ')),L)}return}
+  if(k){const key=k.dataset.k,v=k.dataset.v;if(key==='age')draft.age=+v;else if(key==='av')draft.av=v;else if(key==='lang')draft.lang=v;else if(key==='voice')draft.voice=v;else if(key==='sex')draft.sex=v;else draft.set[key]=(key==='gameEvery'||key==='gameSec')?+v:!!+v;
+    const open=$('.par')&&$('.par').open;renderEdit();if(open)$('.par').open=true;sfx('tap');if(key==='voice'){const L=draft.lang==='en'?'en':'ar';say([draft.name?{nm:draft.name}:'',pick(phr(true,L,draft.sex))],L)}return}
   if(e.target.closest('[data-inst]')){NTTS&&NTTS.openInstall().catch(()=>{});return}
-  if(e.target.closest('[data-test]')){const L=draft.lang==='en'?'en':'ar';say(pick(PR[L]).replace('{n}',draft.name||(L==='ar'?'بطل':'champ')),L);return}
+  if(e.target.closest('[data-test]')){const L=draft.lang==='en'?'en':'ar';say([draft.name?{nm:draft.name}:'',pick(phr(true,L,draft.sex))],L);return}
   if(e.target.closest('[data-save]')){if(!draft.name){nm.classList.remove('bad');void nm.offsetWidth;nm.classList.add('bad');nm.placeholder=t('name');nm.focus();return}
     if(draft.id){const i=profiles.findIndex(x=>x.id===draft.id);profiles[i]=Object.assign(profiles[i],draft)}else{draft.id=Date.now().toString(36);Object.assign(draft,{stars:0,stage:1,gate:0,since:0,stats:{}});profiles.push(draft)}
     save();login(profiles.find(x=>x.id===draft.id));return}
   const dl=e.target.closest('[data-del]');if(dl){if(!delArm){delArm=true;dl.textContent=t('delSure');return}profiles=profiles.filter(x=>x.id!==draft.id);save();cur=null;draft=null;renderProfiles();show('profiles')}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const lg=e.target.closest&&e.target.closest('[data-login]');if(lg)lg.click()}});
-if(NATIVE){try{const APP=CAP.registerPlugin('App');APP.addListener('backButton',()=>{
+if(NATIVE){try{const C_=window.Capacitor,APP=(C_.Plugins&&C_.Plugins.App)||((window.capacitorExports&&window.capacitorExports.registerPlugin)||C_.registerPlugin)('App');APP.addListener('backButton',()=>{
   if($('#game').classList.contains('on')||$('#stage').classList.contains('on'))return;
   const on=$('.screen.on').id;if(on==='s-play'||on==='s-prog'){leavePlay();renderHome();show('home')}else if(on==='s-edit'){if(cur){renderHome();show('home')}else{renderProfiles();show('profiles')}}else if(on==='s-home'){cur=null;uiL=store.get('kb_ui','ar');renderProfiles();show('profiles')}else APP.exitApp()})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});

@@ -3,3 +3,6 @@ android/
 ios/
 *.apk
 *.ipa
+phrases.json
+www/audio/
+www/capacitor.js
