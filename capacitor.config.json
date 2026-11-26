@@ -1,7 +1,9 @@
 {
-  "appId": "com.acchamada.knowledgeboat",
-  "appName": "سفينة المعرفة",
+  "appId": "com.acchamada.littlehero",
+  "appName": "البطل الصغير",
   "webDir": "www",
   "backgroundColor": "#e4f4ff",
-  "android": { "allowMixedContent": false }
+  "android": {
+    "allowMixedContent": false
+  }
 }

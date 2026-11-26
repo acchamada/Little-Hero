@@ -1,8 +1,8 @@
 {
-  "name": "knowledge-boat",
+  "name": "little-hero",
   "version": "1.0.0",
   "private": true,
-  "description": "سفينة المعرفة - تطبيق تعليمي للأطفال من 3 إلى 10 سنوات",
+  "description": "البطل الصغير - تطبيق تعليمي للأطفال من 3 إلى 10 سنوات",
   "dependencies": {
     "@capacitor/android": "8.6.3",
     "@capacitor/app": "8.1.2",
