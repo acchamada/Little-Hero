@@ -23,8 +23,8 @@ async def one(style, p):
                 await asyncio.wait_for(edge_tts.Communicate(p['t'], voice, rate=rate, pitch=pitch).save(raw), 30)
                 # trim leading/trailing silence so clips play back to back without gaps
                 pr = await asyncio.create_subprocess_exec('ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-i', raw, '-af',
-                    'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,apad=pad_dur=0.12',
-                    '-ac', '1', '-ar', '24000', '-b:a', '48k', out, stdin=asyncio.subprocess.DEVNULL)
+                    'silenceremove=start_periods=1:start_threshold=-60dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-60dB:start_silence=0.04,areverse,afade=t=in:st=0:d=0.015,apad=pad_dur=0.06',
+                    '-ac', '1', '-ar', '24000', '-b:a', '96k', out, stdin=asyncio.subprocess.DEVNULL)
                 try:
                     await asyncio.wait_for(pr.wait(), 30)
                 except asyncio.TimeoutError:

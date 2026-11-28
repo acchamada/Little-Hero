@@ -507,16 +507,39 @@ function playClip(src){return new Promise(res=>{const a=getA(src);curA=a;let ok=
 function ttsOne(text,L){return new Promise(res=>{const st=style(),lang=L==='ar'?'ar-SA':'en-US';let done=false;const f=()=>{if(!done){done=true;res()}};setTimeout(f,Math.max(4000,text.length*180));
   if(NTTS){NTTS.speak({text,lang,rate:1,pitch:1,volume:1,category:'playback'}).then(f,f);return}
   try{const u=new SpeechSynthesisUtterance(text);u.lang=lang;const v=voiceFor(L);if(v)u.voice=v;u.pitch=1;u.rate=.95;u.onend=u.onerror=f;speechSynthesis.speak(u)}catch(e){f()}})}
+/* Gapless playback: clips are decoded once and scheduled on one AudioContext clock, so consecutive sentences join without pauses or clicks. */
+let ACTX=null,SRC=[];const BUF=new Map();
+const actx=()=>{if(!ACTX){const C=window.AudioContext||window.webkitAudioContext;if(C)try{ACTX=new C()}catch(e){ACTX=null}}return ACTX};
+const loadBuf=src=>{let p=BUF.get(src);if(!p){const ctx=actx();p=fetch(src).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(()=>null);BUF.set(src,p);if(BUF.size>400)BUF.delete(BUF.keys().next().value)}return p};
+async function playBatch(srcs,tok){
+  const ctx=actx();
+  if(!ctx){for(const s of srcs){if(tok!==sayTok)return;await playClip(s)}return}
+  try{
+    if(ctx.state!=='running')await ctx.resume();
+    const bufs=await Promise.all(srcs.map(loadBuf));
+    if(tok!==sayTok)return;
+    let t=ctx.currentTime+0.03,last=null;const nodes=[];
+    for(const b of bufs){if(!b)continue;const n=ctx.createBufferSource();n.buffer=b;n.connect(ctx.destination);n.start(t);t+=b.duration;nodes.push(n);last=n}
+    SRC=nodes;
+    if(!last)return;
+    await new Promise(res=>{let done=false;const f=()=>{if(!done){done=true;aeDone=null;res()}};aeDone=f;last.onended=f;setTimeout(f,(t-ctx.currentTime)*1000+1500)});
+  }catch(e){for(const s of srcs){if(tok!==sayTok)return;await playClip(s)}}
+}
 async function say(parts,L,after){
   const tok=++sayTok;stopSound();const st=style(),set=AUD[st],hasAud=!!(set&&set.size),seq=[];
   for(const p of [].concat(parts).filter(Boolean)){const isN=typeof p==='object',pl=isN?nameLang(p.nm):L,txt=clean(isN?p.nm:p,pl);if(!txt)continue;const k=hkey(pl,txt);
     if(hasAud&&set.has(k))seq.push({src:`audio/${st}/${k}.mp3`});else if(isN&&hasAud)continue;else seq.push({t:txt,L:pl})}
-  seq.forEach(x=>{if(x.src)getA(x.src)});
+  seq.forEach(x=>{if(x.src)loadBuf(x.src)});
+  let batch=[];
   for(let i=0;i<seq.length;i++){if(tok!==sayTok)return;const x=seq[i];
-    if(x.src)await playClip(x.src);else{let t=x.t;while(seq[i+1]&&!seq[i+1].src&&seq[i+1].L===x.L){t+='، '+seq[++i].t}await ttsOne(t,x.L)}}
+    if(x.src){batch.push(x.src);continue}
+    if(batch.length){const b=batch;batch=[];await playBatch(b,tok)}
+    if(tok!==sayTok)return;
+    let t=x.t;while(seq[i+1]&&!seq[i+1].src&&seq[i+1].L===x.L){t+='، '+seq[++i].t}await ttsOne(t,x.L)}
+  if(batch.length&&tok===sayTok)await playBatch(batch,tok);
   if(tok===sayTok&&after)after();
 }
-function stopSound(){try{if(curA)curA.pause()}catch(e){}if(aeDone)aeDone();try{if(NTTS)NTTS.stop().catch(()=>{});else speechSynthesis.cancel()}catch(e){}}
+function stopSound(){try{SRC.forEach(n=>{try{n.onended=null;n.stop()}catch(e){}});SRC=[]}catch(e){}try{if(curA)curA.pause()}catch(e){}if(aeDone)aeDone();try{if(NTTS)NTTS.stop().catch(()=>{});else speechSynthesis.cancel()}catch(e){}}
 function hush(){sayTok++;stopSound()}
 let AC=null;
 function tone(f,d,type,when,vol){const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.015);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+d+.05)}
