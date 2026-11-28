@@ -1,0 +1,53 @@
+--------- beginning of kernel
+--------- beginning of main
+--------- beginning of system
+11-28 14:52:53.074   286   286 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+11-28 14:52:53.163   287   287 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+11-28 14:52:53.168   286   286 I AndroidRuntime: Using default boot image
+11-28 14:52:53.168   286   286 I AndroidRuntime: Leaving lock profiling enabled
+11-28 14:52:53.210   287   287 I AndroidRuntime: Using default boot image
+11-28 14:52:53.210   287   287 I AndroidRuntime: Leaving lock profiling enabled
+11-28 14:53:01.845   879   879 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+11-28 14:53:01.887   862   862 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+11-28 14:53:04.311  1431  1431 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-28 14:53:04.345  1431  1431 I AndroidRuntime: Using default boot image
+11-28 14:53:04.345  1431  1431 I AndroidRuntime: Leaving lock profiling enabled
+11-28 14:53:05.407  1431  1431 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+11-28 14:53:06.293  1431  1431 D AndroidRuntime: Shutting down VM
+11-28 14:53:12.451  3057  3057 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-28 14:53:12.452  3057  3057 I AndroidRuntime: Using default boot image
+11-28 14:53:12.452  3057  3057 I AndroidRuntime: Leaving lock profiling enabled
+11-28 14:53:13.100  3057  3057 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+11-28 14:53:13.329  3057  3057 I AndroidRuntime: VM exiting with result code 0.
+11-28 14:53:13.889  3209  3209 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.acchamada.littlehero/cache/WebView/Crashpad: No such file or directory (2)
+11-28 14:53:13.927  3209  3303 W chromium: [WARNING:dns_config_service_posix.cc(341)] Failed to read DnsConfig.
+11-28 14:53:13.975  3209  3209 D Capacitor: Starting BridgeActivity
+11-28 14:53:13.994  3209  3209 D Capacitor: Registering plugin instance: CapacitorCookies
+11-28 14:53:13.995  3209  3209 D Capacitor: Registering plugin instance: WebView
+11-28 14:53:13.996  3209  3209 D Capacitor: Registering plugin instance: CapacitorHttp
+11-28 14:53:13.997  3209  3209 D Capacitor: Registering plugin instance: SystemBars
+11-28 14:53:13.998  3209  3209 D Capacitor: Registering plugin instance: App
+11-28 14:53:13.998  3209  3209 D Capacitor: Registering plugin instance: TextToSpeech
+11-28 14:53:14.021  3209  3209 W Capacitor: Unable to read file at path public/plugins
+11-28 14:53:14.022  3209  3209 D Capacitor: Loading app at https://localhost
+11-28 14:53:14.123  3209  3209 D Capacitor: App started
+11-28 14:53:14.131  3209  3209 D Capacitor: App resumed
+11-28 14:53:14.165  3209  3318 D Capacitor: Handling local request: https://localhost/
+11-28 14:53:14.849  3209  3209 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+11-28 14:53:14.851  3209  3209 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+11-28 14:53:14.941  3209  3315 D Capacitor: Handling local request: https://localhost/capacitor.js
+11-28 14:53:15.070  3209  3209 I Capacitor/Console: File: https://localhost/ - Line 353 - Msg: [object Object]
+11-28 14:53:15.075  3209  3209 V Capacitor: callback: 70305388, pluginId: TextToSpeech, methodName: isLanguageSupported, methodData: {"lang":"ar-SA"}
+11-28 14:53:15.076  3209  3209 I Capacitor/Console: File: https://localhost/ - Line 353 - Msg: [object Object]
+11-28 14:53:15.076  3209  3209 V Capacitor: callback: 70305389, pluginId: TextToSpeech, methodName: isLanguageSupported, methodData: {"lang":"en-US"}
+11-28 14:53:15.079  3209  3317 D Capacitor: Handling local request: https://localhost/audio/manifest.json
+11-28 14:53:15.083  3209  3209 I Capacitor/Console: File: https://localhost/ - Line 353 - Msg: [object Object]
+11-28 14:53:15.083  3209  3209 V Capacitor: callback: 70305390, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+11-28 14:53:15.220  3209  3317 D Capacitor: Handling local request: https://localhost/fonts/baloo-bhaijaan-2-latin-600-normal.woff2
+11-28 14:53:15.221  3209  3317 D Capacitor: Handling local request: https://localhost/fonts/baloo-bhaijaan-2-latin-800-normal.woff2
+11-28 14:53:15.245  3209  3317 D Capacitor: Handling local request: https://localhost/fonts/baloo-bhaijaan-2-arabic-800-normal.woff2
+11-28 14:53:15.250  3209  3315 D Capacitor: Handling local request: https://localhost/fonts/baloo-bhaijaan-2-arabic-600-normal.woff2
+11-28 14:53:15.267  3209  3317 D Capacitor: Handling local request: https://localhost/fonts/baloo-bhaijaan-2-latin-400-normal.woff2
+11-28 14:53:15.290  3209  3209 I Capacitor/Console: File: https://localhost/ - Line 337 - Msg: {"supported":true}
+11-28 14:53:15.298  3209  3209 I Capacitor/Console: File: https://localhost/ - Line 337 - Msg: {"supported":true}
+11-28 14:53:15.410  3209  3317 D Capacitor: Handling local request: https://localhost/favicon.ico
