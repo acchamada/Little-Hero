@@ -21,11 +21,15 @@ jobs:
           python-version: '3.12'
       - name: List every phrase the app speaks
         run: node scripts/phrases.js
+      - name: Add Arabic diacritics for correct pronunciation
+        run: |
+          pip install --quiet mishkal pyarabic
+          python scripts/tashkeel.py
       - uses: actions/cache@v4
         with:
           path: www/audio
-          key: audio-v3-${{ hashFiles('phrases.json', 'scripts/gen_audio.py', 'voices.json') }}
-          restore-keys: audio-v3-
+          key: audio-v4-${{ hashFiles('phrases.json', 'scripts/gen_audio.py', 'voices.json') }}
+          restore-keys: audio-v4-
       - name: Generate natural voices
         continue-on-error: true
         timeout-minutes: 20

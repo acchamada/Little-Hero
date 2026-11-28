@@ -20,7 +20,7 @@ async def one(style, p):
         for attempt in range(4):
             try:
                 raw = out + '.raw.mp3'
-                await asyncio.wait_for(edge_tts.Communicate(p['t'], voice, rate=rate, pitch=pitch).save(raw), 30)
+                await asyncio.wait_for(edge_tts.Communicate(p.get('ts') or p['t'], voice, rate=rate, pitch=pitch).save(raw), 30)
                 # trim leading/trailing silence so clips play back to back without gaps
                 pr = await asyncio.create_subprocess_exec('ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-i', raw, '-af',
                     'silenceremove=start_periods=1:start_threshold=-60dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-60dB:start_silence=0.04,areverse,afade=t=in:st=0:d=0.015,apad=pad_dur=0.06',
