@@ -1,0 +1,22 @@
+name: Child voice samples
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install edge-tts
+      - name: Generate child-sounding samples
+        run: |
+          mkdir -p /tmp/cs && sed "s#/home/claude/child_samples#/tmp/cs#" scripts/child_samples.py > /tmp/cs.py && python /tmp/cs.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: child-samples
+          path: /tmp/cs/
